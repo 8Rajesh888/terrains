@@ -55,7 +55,7 @@ const createBase = function (grass, size) {
     return arr;
 }
 
-const draw = function (cells, terrain, textures, position) {
+const draw = function (cells, terrain, textures, position, camera) {
     const screenWidth = r.GetScreenWidth();
     const screenHeight = r.GetScreenHeight();
     const width = screenWidth / cells.cols;
@@ -63,7 +63,7 @@ const draw = function (cells, terrain, textures, position) {
     for (let y = 0; y < cells.rows; y++) {
         for (let x = 0; x < cells.cols; x++) {
             const cell = terrain[position.y + y][position.x + x];
-            const dim = { x: x * width, y: y * height, width, height };
+            const dim = { x: x * width + camera.x, y: y * height + camera.y, width, height };
             switch (cell) {
                 case "grass":
                     drawTexture(textures, cell, dim);
@@ -72,8 +72,8 @@ const draw = function (cells, terrain, textures, position) {
                     drawTexture(textures, "grass", dim);
                     const w = width * 4;
                     const h = height * 4;
-                    const position2 = { x: x * width, y: y * height, width: w, height: h };
-                    drawTexture(textures, cell, position2);
+                    const dim2 = { x: x * width + camera.x, y: y * height + camera.y, width: w, height: h };
+                    drawTexture(textures, cell, dim2);
                     break;
                 case "water":
                     drawTexture(textures, cell, dim);
@@ -85,8 +85,8 @@ const draw = function (cells, terrain, textures, position) {
                     drawTexture(textures, "grass", dim);
                     const w2 = width * 2;
                     const h2 = height * 3;
-                    const position3 = { x: x * width - 8, y: y * height - 16, width: w2, height: h2 };
-                    drawTexture(textures, cell, position3);
+                    const dim3 = { x: x * width - 8 + camera.x, y: y * height - 16 + camera.y, width: w2, height: h2 };
+                    drawTexture(textures, cell, dim3);
                     break;
                 default:
                 // drawTexture(textures, "grass", dim);     

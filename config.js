@@ -25,8 +25,9 @@ const position = {
     y: Math.floor(size / 2 - ROWS / 2),
 };
 
+const camera = { x: 0, y: 0 }
 const cells = { rows: ROWS, cols: COLUMNS };
-const data = { window, palatte, cells, size, position };
+const data = { window, palatte, cells, size, position, camera };
 
 // console.log({ cells ,position});
 
