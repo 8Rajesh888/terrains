@@ -20,11 +20,11 @@ const hasSurrounding = function (t, img, r, c) {
     return false;
 }
 
-const placeMud = function (terrain, cells, water, mud) {
+const placeMud = function (terrain, water, mud) {
     const t = cloneTerrain(terrain);
 
-    for (let row = 0; row < cells.rows; row++) {
-        for (let col = 0; col < cells.cols; col++) {
+    for (let row = 0; row < terrain.length; row++) {
+        for (let col = 0; col < terrain[0].length; col++) {
             if (hasSurrounding(t, water, row, col) && t[row][col] !== water) {
                 t[row][col] = mud;
             }
@@ -33,12 +33,12 @@ const placeMud = function (terrain, cells, water, mud) {
     return t;
 }
 
-const placeTrees = function (terrain, cells, house, grass, tree) {
+const placeTrees = function (terrain, house, grass, tree) {
     const t = cloneTerrain(terrain);
 
-    for (let row = 0; row < cells.rows; row++) {
-        for (let col = 0; col < cells.cols; col++) {
-            const canPlace = Math.floor(Math.random() * 60) < 6;
+    for (let row = 1; row < terrain.length; row++) {
+        for (let col = 0; col < terrain[0].length - 1; col++) {
+            const canPlace = Math.floor(Math.random() * 60) < 4;
             if (!hasSurrounding(t, house, row, col) && !hasSurrounding(t, "continue", row, col) && t[row][col] === grass && canPlace) {
                 t[row][col] = tree;
             }
@@ -47,7 +47,7 @@ const placeTrees = function (terrain, cells, house, grass, tree) {
     return t;
 }
 
-const createBase = function (cells, grass, size) {
+const createBase = function (grass, size) {
     const arr = [];
     for (let index = 0; index < size; index++) {
         arr.push(Array(size).fill(grass))
@@ -55,66 +55,71 @@ const createBase = function (cells, grass, size) {
     return arr;
 }
 
-const draw = function (cells, terrain, textures) {
+const draw = function (cells, terrain, textures, position) {
     const screenWidth = r.GetScreenWidth();
     const screenHeight = r.GetScreenHeight();
     const width = screenWidth / cells.cols;
     const height = screenHeight / cells.rows;
     for (let y = 0; y < cells.rows; y++) {
         for (let x = 0; x < cells.cols; x++) {
-            const cell = terrain[y][x];
-            const position = { x: x * width, y: y * height, width, height };
+            const cell = terrain[position.y + y][position.x + x];
+            const dim = { x: x * width, y: y * height, width, height };
             switch (cell) {
                 case "grass":
-                    drawTexture(textures, cell, position);
+                    drawTexture(textures, cell, dim);
                     break;
                 case "house":
-                    drawTexture(textures, "grass", position);
+                    drawTexture(textures, "grass", dim);
                     const w = width * 4;
                     const h = height * 4;
                     const position2 = { x: x * width, y: y * height, width: w, height: h };
                     drawTexture(textures, cell, position2);
                     break;
                 case "water":
-                    drawTexture(textures, cell, position);
+                    drawTexture(textures, cell, dim);
                     break;
                 case "mud":
-                    drawTexture(textures, cell, position);
+                    drawTexture(textures, cell, dim);
                     break;
                 case "tree":
-                    drawTexture(textures, "grass", position);
+                    drawTexture(textures, "grass", dim);
                     const w2 = width * 2;
                     const h2 = height * 3;
                     const position3 = { x: x * width - 8, y: y * height - 16, width: w2, height: h2 };
                     drawTexture(textures, cell, position3);
                     break;
+                default:
+                // drawTexture(textures, "grass", dim);     
             }
         }
     }
 }
 
-const canPlaceHouse = function (t, cells, { y: startRow, x: startCol }, grass) {
+const canPlaceHouse = function (t, { y: startRow, x: startCol }, grass) {
     for (let r = startRow - 1; r <= startRow + 2; r++) {
         for (let c = startCol - 1; c <= startCol + 2; c++) {
-            if (r < 0 || r >= cells.rows || c < 0 || c >= cells.cols) return false;
+            if (r < 0 || r >= t.length || c < 0 || c >= t[0].length) return false;
             if (!(t[r][c] === grass)) return false;
         }
     }
+
     return true;
 }
 
 const placeHouses = function (terrain, cells, house, grass, size) {
     const t = cloneTerrain(terrain);
 
-    const dim = Math.floor(Math.max(cells.rows / 3, cells.cols / 3));
+    const dim = Math.floor(Math.max(terrain.length / 3, terrain[0].length / 3));
     const noOfHouse = Math.floor(1 + Math.random() * dim);
+
     let attempts = 0;
     for (let index = 0; index < noOfHouse; index++) {
         let cord = getRandomXY(size);
         attempts = 0;
-        while (!canPlaceHouse(t, cells, cord, grass) && attempts++ < 15) {
+        while (!canPlaceHouse(t, cord, grass) && attempts++ < 15) {
             cord = getRandomXY(size);
         }
+
         if (attempts === 16) continue;
         const { x, y } = cord;
         t[y][x] = house;
@@ -140,9 +145,9 @@ const placeHouses = function (terrain, cells, house, grass, size) {
     return t;
 }
 
-const addPonds = function (terrain, cells, water, size) {
+const addPonds = function (terrain, water, size) {
     const map = cloneTerrain(terrain);
-    const dim = Math.floor(Math.max(cells.rows / 3, cells.cols / 3) / 5);
+    const dim = Math.floor(Math.max(terrain.length / 3, terrain[0].length / 3) / 5);
     const noOfRivers = Math.floor(1 + Math.random() * dim);
 
     for (let index = 0; index < noOfRivers; index++) {
@@ -161,7 +166,6 @@ const addPonds = function (terrain, cells, water, size) {
 
                 if (distance <= maxRadius) {
                     map[y][x] = water;
-
                 }
             }
         }
@@ -172,11 +176,11 @@ const addPonds = function (terrain, cells, water, size) {
 
 const create = function (cells, palatte, size) {
     const { grass, house, water, mud, tree } = palatte;
-    let t = createBase(cells, grass, size);
-    t = addPonds(t, cells, water, size);
-    t = placeMud(t, cells, water, mud, size);
+    let t = createBase(grass, size);
+    t = addPonds(t, water, size);
+    t = placeMud(t, water, mud);
     t = placeHouses(t, cells, house, grass, size);
-    t = placeTrees(t, cells, house, grass, tree, size);
+    t = placeTrees(t, house, grass, tree);
     return t;
 }
 

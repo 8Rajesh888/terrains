@@ -2,13 +2,14 @@ const r = require("raylib");
 const config = require("./config");
 const nature = require("./nature");
 const texture = require("./textures");
+const { moveTerrain } = require("./support");
 
 function running() {
     return !r.WindowShouldClose();
 }
 
 function setup() {
-    const { window, palatte, cells, size } = config.data;
+    const { window, palatte, cells, size, position } = config.data;
     const { width, height, title, FPS } = window;
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -16,22 +17,21 @@ function setup() {
     r.SetTargetFPS(FPS);
 
     const terrain = nature.create(cells, palatte, size);
-    const textures = texture.loadTextures()
+    const textures = texture.loadTextures();
 
-    return { terrain, cells, textures };
+    return { terrain, cells, textures, position };
 }
 
-function update() {
-
+function update({ terrain, position, cells }) {
+    moveTerrain(position, cells, terrain);
 }
 
 function draw(world) {
-    const { terrain, cells, textures } = world;
+    const { terrain, cells, textures, position } = world;
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
-    nature.draw(cells, terrain, textures);
+    nature.draw(cells, terrain, textures, position);
     r.EndDrawing();
-
 }
 
 function teardown() {
