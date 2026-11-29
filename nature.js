@@ -3,6 +3,55 @@ const r = require("raylib");
 const { cloneTerrain, getRandomXY } = require("./support");
 
 
+const drawSurface = function (cells, terrain, position, width, camera, height, textures) {
+    for (let y = 0; y < cells.rows; y++) {
+        for (let x = 0; x < cells.cols; x++) {
+            const cell = terrain[position.y + y][position.x + x];
+            const dim = { x: x * width + camera.x, y: y * height + camera.y, width, height };
+            switch (cell) {
+                case "grass":
+                case "tree":
+                case "continue":
+                case "house":
+                    drawTexture(textures, "grass", dim);
+                    break;
+
+                case "water":
+                    drawTexture(textures, cell, dim);
+                    break;
+
+                case "mud":
+                    drawTexture(textures, cell, dim);
+                    break;
+            }
+        }
+    }
+}
+
+const drawObjects = function (cells, terrain, position, width, camera, height, textures) {
+    for (let y = 0; y < cells.rows; y++) {
+        for (let x = 0; x < cells.cols; x++) {
+            const cell = terrain[position.y + y][position.x + x];
+            const dim = { x: x * width + camera.x, y: y * height + camera.y, width, height };
+            switch (cell) {
+                case "house":
+                    const w = width * 4;
+                    const h = height * 4;
+                    const dim2 = { x: x * width + camera.x, y: y * height + camera.y, width: w, height: h };
+                    drawTexture(textures, cell, dim2);
+                    break;
+
+                case "tree":
+                    const w2 = width * 2;
+                    const h2 = height * 3;
+                    const dim3 = { x: x * width - width * 2 + camera.x, y: y * height - height * 3 + camera.y, width: w2, height: h2 };
+                    drawTexture(textures, cell, dim3);
+                    break;
+            }
+        }
+    }
+}
+
 const drawTexture = function (textures, object, position) {
     r.DrawTexturePro(textures.texture, textures[object], position, { x: 0, y: 0 }, 0.0, r.WHITE);
 }
@@ -58,47 +107,16 @@ const createBase = function (grass, size) {
 const draw = function (cells, terrain, textures, position, camera) {
     const screenWidth = r.GetScreenWidth();
     const screenHeight = r.GetScreenHeight();
-    const width = screenWidth / cells.cols;
-    const height = screenHeight / cells.rows;
+    const width = Math.floor(screenWidth / cells.cols);
+    const height = Math.floor(screenHeight / cells.rows);
 
-    for (let y = 0; y < cells.rows; y++) {
-        for (let x = 0; x < cells.cols; x++) {
-            const cell = terrain[position.y + y][position.x + x];
-            const dim = { x: x * width + camera.x, y: y * height + camera.y, width, height };
-            switch (cell) {
-                case "grass":
-                    drawTexture(textures, cell, dim);
-                    break;
-                case "house":
-                    drawTexture(textures, "grass", dim);
-                    const w = width * 4;
-                    const h = height * 4;
-                    const dim2 = { x: x * width + camera.x, y: y * height + camera.y, width: w, height: h };
-                    drawTexture(textures, cell, dim2);
-                    break;
-                case "water":
-                    drawTexture(textures, cell, dim);
-                    break;
-                case "mud":
-                    drawTexture(textures, cell, dim);
-                    break;
-                case "tree":
-                    drawTexture(textures, "grass", dim);
-                    const w2 = width * 2;
-                    const h2 = height * 3;
-                    const dim3 = { x: x * width - width + camera.x, y: y * height - height * 2 + camera.y, width: w2, height: h2 };
-                    drawTexture(textures, cell, dim3);
-                    break;
-                default:
-                // drawTexture(textures, "grass", dim);     
-            }
-        }
-    }
+    drawSurface(cells, terrain, position, width, camera, height, textures);
+    drawObjects(cells, terrain, position, width, camera, height, textures);
 }
 
 const canPlaceHouse = function (t, { y: startRow, x: startCol }, grass) {
-    for (let r = startRow - 1; r <= startRow + 2; r++) {
-        for (let c = startCol - 1; c <= startCol + 2; c++) {
+    for (let r = startRow - 1; r <= startRow + 3; r++) {
+        for (let c = startCol - 1; c <= startCol + 3; c++) {
             if (r < 0 || r >= t.length || c < 0 || c >= t[0].length) return false;
             if (!(t[r][c] === grass)) return false;
         }

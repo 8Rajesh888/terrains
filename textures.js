@@ -9,7 +9,7 @@ const loadTextures = function () {
         mud: { x: 273, y: 42, width: 95, height: 95 },
         water: { x: 392, y: 42, width: 95, height: 95 },
         house: { x: 15, y: 405, width: 135, height: 155 },
-        tree: { x: 630, y: 30, width: 140, height: 175 },
+        tree: { x: 620, y: 25, width: 160, height: 185 },
     };
 };
 
