@@ -4,18 +4,11 @@ const { cloneTerrain, getRandomXY } = require("./support");
 
 
 const drawSurface = function (cells, terrain, position, width, camera, height, textures) {
-    for (let y = 0; y < cells.rows; y++) {
-        for (let x = 0; x < cells.cols; x++) {
-            const cell = terrain[position.y + y][position.x + x];
-            const dim = { x: x * width + camera.x, y: y * height + camera.y, width, height };
+    for (let y = 0; y < cells.rows + 6; y++) {
+        for (let x = 0; x < cells.cols + 6; x++) {
+            const cell = terrain[position.y + y - 3][position.x + x - 3];
+            const dim = { x: (x - 3) * width + camera.x, y: (y - 3) * height + camera.y, width, height };
             switch (cell) {
-                case "grass":
-                case "tree":
-                case "continue":
-                case "house":
-                    drawTexture(textures, "grass", dim);
-                    break;
-
                 case "water":
                     drawTexture(textures, cell, dim);
                     break;
@@ -23,28 +16,34 @@ const drawSurface = function (cells, terrain, position, width, camera, height, t
                 case "mud":
                     drawTexture(textures, cell, dim);
                     break;
+
+                case "grass":
+                case "tree":
+                case "continue":
+                case "house":
+                    drawTexture(textures, "grass", dim);
+                    break;
             }
         }
     }
 }
 
 const drawObjects = function (cells, terrain, position, width, camera, height, textures) {
-    for (let y = 0; y < cells.rows; y++) {
-        for (let x = 0; x < cells.cols; x++) {
-            const cell = terrain[position.y + y][position.x + x];
-            const dim = { x: x * width + camera.x, y: y * height + camera.y, width, height };
+    for (let y = 0; y < cells.rows + 6; y++) {
+        for (let x = 0; x < cells.cols + 6; x++) {
+            const cell = terrain[position.y + y - 3][position.x + x - 3];
             switch (cell) {
                 case "house":
                     const w = width * 4;
                     const h = height * 4;
-                    const dim2 = { x: x * width + camera.x, y: y * height + camera.y, width: w, height: h };
+                    const dim2 = { x: (x - 3) * width + camera.x, y: (y - 3) * height + camera.y, width: w, height: h };
                     drawTexture(textures, cell, dim2);
                     break;
 
                 case "tree":
                     const w2 = width * 2;
                     const h2 = height * 3;
-                    const dim3 = { x: x * width - width * 2 + camera.x, y: y * height - height * 3 + camera.y, width: w2, height: h2 };
+                    const dim3 = { x: (x - 3) * width + camera.x, y: (y - 3) * height + camera.y, width: w2, height: h2 };
                     drawTexture(textures, cell, dim3);
                     break;
             }

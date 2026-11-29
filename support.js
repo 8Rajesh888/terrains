@@ -45,8 +45,8 @@ const moveCamera = function (terrain, camera, position, cells) {
 };
 
 const updatePosition = function (camera, position, cells) {
-    const width = r.GetScreenWidth() / cells.cols;
-    const height = r.GetScreenHeight() / cells.rows;
+    const width = Math.floor(r.GetScreenWidth() / cells.cols);
+    const height = Math.floor(r.GetScreenHeight() / cells.rows);
     if (camera.x <= -width) {
         position.x++;
         camera.x += width;
