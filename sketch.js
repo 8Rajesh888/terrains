@@ -23,7 +23,7 @@ function setup() {
 }
 
 function update({ terrain, position, cells, camera }) {
-    moveCamera(terrain, camera);
+    moveCamera(terrain, camera, position, cells);
     updatePosition(camera, position, cells);
 }
 

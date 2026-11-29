@@ -6,34 +6,43 @@ const cloneTerrain = function (terrain) {
         clone.push([...row]);
     }
     return clone;
-}
+};
 
 const pick = function (...values) {
     const index = Math.floor(Math.random() * values.length);
-    return values[index]
-}
+    return values[index];
+};
 const getRandom = function (cells) {
     return Math.floor(Math.random() * (cells - 3));
-}
+};
 
 const getRandomXY = function (size) {
     return { x: getRandom(size), y: getRandom(size) };
-}
+};
 
-const moveCamera = function (terrain, camera) {
-    if ((r.IsKeyPressed(r.KEY_RIGHT) || r.IsKeyDown(r.KEY_RIGHT)) && camera.x + r.GetScreenWidth() < terrain[0].length * 8) {
+const moveCamera = function (terrain, camera, position, cells) {
+    if (
+        (r.IsKeyPressed(r.KEY_RIGHT) || r.IsKeyDown(r.KEY_RIGHT)) &&
+        position.x + cells.cols < terrain[0].length
+    ) {
         camera.x--;
     }
-    if ((r.IsKeyPressed(r.KEY_LEFT) || r.IsKeyDown(r.KEY_LEFT)) && camera.x > 0) {
+    if (
+        (r.IsKeyPressed(r.KEY_LEFT) || r.IsKeyDown(r.KEY_LEFT)) &&
+        position.x > 0
+    ) {
         camera.x++;
     }
-    if ((r.IsKeyPressed(r.KEY_UP) || r.IsKeyDown(r.KEY_UP)) && camera.y > 0) {
+    if ((r.IsKeyPressed(r.KEY_UP) || r.IsKeyDown(r.KEY_UP)) && position.y > 0) {
         camera.y++;
     }
-    if ((r.IsKeyPressed(r.KEY_DOWN) || r.IsKeyDown(r.KEY_DOWN)) && camera.y + r.GetScreenWidth() < terrain.length * 8) {
+    if (
+        (r.IsKeyPressed(r.KEY_DOWN) || r.IsKeyDown(r.KEY_DOWN)) &&
+        position.y + cells.rows < terrain.length
+    ) {
         camera.y--;
     }
-}
+};
 
 const updatePosition = function (camera, position, cells) {
     const width = r.GetScreenWidth() / cells.cols;
@@ -54,11 +63,11 @@ const updatePosition = function (camera, position, cells) {
         position.y--;
         camera.y -= height;
     }
-}
+};
 module.exports = {
     cloneTerrain,
     pick,
     getRandomXY,
     moveCamera,
-    updatePosition
-}
+    updatePosition,
+};

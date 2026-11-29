@@ -60,6 +60,7 @@ const draw = function (cells, terrain, textures, position, camera) {
     const screenHeight = r.GetScreenHeight();
     const width = screenWidth / cells.cols;
     const height = screenHeight / cells.rows;
+
     for (let y = 0; y < cells.rows; y++) {
         for (let x = 0; x < cells.cols; x++) {
             const cell = terrain[position.y + y][position.x + x];
@@ -85,7 +86,7 @@ const draw = function (cells, terrain, textures, position, camera) {
                     drawTexture(textures, "grass", dim);
                     const w2 = width * 2;
                     const h2 = height * 3;
-                    const dim3 = { x: x * width - 8 + camera.x, y: y * height - 16 + camera.y, width: w2, height: h2 };
+                    const dim3 = { x: x * width - width + camera.x, y: y * height - height * 2 + camera.y, width: w2, height: h2 };
                     drawTexture(textures, cell, dim3);
                     break;
                 default:
