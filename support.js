@@ -23,22 +23,22 @@ const getRandomXY = function (size) {
 const moveCamera = function (terrain, camera, position, cells) {
     if (
         (r.IsKeyPressed(r.KEY_RIGHT) || r.IsKeyDown(r.KEY_RIGHT)) &&
-        position.x + cells.cols < terrain[0].length
+        position.x + cells.cols + 3 < terrain[0].length
     ) {
         camera.x--;
     }
     if (
         (r.IsKeyPressed(r.KEY_LEFT) || r.IsKeyDown(r.KEY_LEFT)) &&
-        position.x > 0
+        position.x > 3
     ) {
         camera.x++;
     }
-    if ((r.IsKeyPressed(r.KEY_UP) || r.IsKeyDown(r.KEY_UP)) && position.y > 0) {
+    if ((r.IsKeyPressed(r.KEY_UP) || r.IsKeyDown(r.KEY_UP)) && position.y > 3) {
         camera.y++;
     }
     if (
         (r.IsKeyPressed(r.KEY_DOWN) || r.IsKeyDown(r.KEY_DOWN)) &&
-        position.y + cells.rows < terrain.length
+        position.y + cells.rows + 3 < terrain.length
     ) {
         camera.y--;
     }
