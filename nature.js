@@ -1,6 +1,11 @@
 const { Noise } = require("noisejs");
 const r = require("raylib");
 const { cloneTerrain, getRandomXY } = require("./support");
+const frequency = 0.01;
+const amplitude = 5;
+const threshold = 10;
+const seed = 30;
+const noise = new Noise(seed);
 
 const hasWithinRadius = function (terrain, values, row, col, radius) {
     for (let y = row - radius; y <= row + radius; y++) {
@@ -133,6 +138,23 @@ const hasSurrounding = function (t, img, r, c) {
     }
     return false;
 };
+
+const getNoise = function (x, y) {
+    return noise.perlin2(
+        x * frequency,
+        y * frequency
+    );
+};
+
+const addRiver = function (t, water, size) {
+    for (let y = 0; y < t.length; y++) {
+        for (let x = 0; x < t[0].length; x++) {
+            const value = getNoise(x, y) * amplitude;
+            terrain[y][x] = "water";
+        }
+    }
+    return t;
+}
 
 const placeMud = function (terrain, water, mud) {
     const t = cloneTerrain(terrain);
@@ -288,6 +310,7 @@ const create = function (cells, palatte, size) {
     const { grass, house, water, mud, tree } = palatte;
     let t = createBase(grass, size);
     t = addPonds(t, water, size);
+    // t = addRiver(t, water, size);
     t = placeMud(t, water, mud);
     t = placeHouses(t, cells, house, grass, size);
     t = placeTrees(t, house, grass, tree);

@@ -2,6 +2,8 @@ const r = require("raylib");
 
 const loadTextures = function () {
     const texture = r.LoadTexture("assets/Pixel Art RPG Environment Tileset.png");
+    console.log(texture);
+
 
     return {
         texture,

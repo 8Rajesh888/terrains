@@ -6,7 +6,7 @@ const window = {
     FPS: 50,
 };
 
-const TILE_SIZE = 8;
+const TILE_SIZE = 64;
 
 const ROWS = Math.floor(window.height / TILE_SIZE);
 const COLUMNS = Math.floor(window.width / TILE_SIZE);
